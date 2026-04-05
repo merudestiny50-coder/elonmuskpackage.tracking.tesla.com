@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Tracking Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+body {
+    margin: 0;
+    background: #0a0f0a;
+    color: white;
+    font-family: Arial;
+}
+
+.nav {
+    background: #0f2f0f;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.container {
+    padding: 15px;
+}
+
+.card {
+    background: #0f1a0f;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+#map {
+    height: 250px;
+    border-radius: 12px;
+}
+
+.status {
+    color: #00e676;
+    font-weight: bold;
+}
+
+.progress {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.circle {
+    width: 12px;
+    height: 12px;
+    background: #555;
+    border-radius: 50%;
+    margin: auto;
+}
+
+.active {
+    background: #00e676;
+}
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+    <div>GlobalTrack</div>
+    <div id="trackId"></div>
+</div>
+
+<div class="container">
+
+<div class="card">
+    <div id="map"></div>
+</div>
+
+<div class="card">
+    <h3 id="name"></h3>
+    <p id="destination"></p>
+    <p class="status" id="status"></p>
+
+    <div class="progress">
+        <div><div class="circle" id="s1"></div>Processing</div>
+        <div><div class="circle" id="s2"></div>Transit</div>
+        <div><div class="circle" id="s3"></div>Out</div>
+        <div><div class="circle" id="s4"></div>Delivered</div>
+    </div>
+</div>
+
+<div class="card">
+    <h4>History</h4>
+    <div id="history"></div>
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// GET ID FROM URL
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+// DATABASE
+const data = {
+    "GT123": {
+        name: "Carmelo Package",
+        destination: "1295 #423 Waterford Way, Kissimmee, FL 34746"
+    },
+    "GT456": {
+        name: "Emerson Package",
+        destination: "Kaunakakai, Hawaii"
+    }
+};
+
+const pkg = data[id];
+
+document.getElementById("trackId").innerText = id;
+document.getElementById("name").innerText = pkg.name;
+document.getElementById("destination").innerText = pkg.destination;
+
+// MAP
+var map = L.map('map').setView([28.302, -81.481], 17);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+var truck = L.marker([28.300, -81.485]).addTo(map);
+
+let route = [
+    [28.300, -81.485],
+    [28.301, -81.483],
+    [28.302, -81.482],
+    [28.302, -81.481]
+];
+
+let steps = ["Processing", "In Transit", "Out for Delivery", "Delivered"];
+let i = 0;
+
+function update(step) {
+    document.getElementById("status").innerText = "Status: " + steps[step];
+
+    document.getElementById("s"+(step+1)).classList.add("active");
+
+    let p = document.createElement("p");
+    p.innerText = steps[step];
+    document.getElementById("history").appendChild(p);
+}
+
+function animate() {
+    if (i < route.length) {
+        truck.setLatLng(route[i]);
+        map.panTo(route[i]);
+        update(i);
+        i++;
+        setTimeout(animate, 2000);
+    }
+}
+
+animate();
+</script>
+
+</body>
+</html>

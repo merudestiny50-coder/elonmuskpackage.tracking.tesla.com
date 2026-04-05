@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>GlobalTrack</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    background: #0a0f0a;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 40px;
+}
+
+h1 {
+    color: #00e676;
+}
+
+input {
+    padding: 15px;
+    width: 80%;
+    border-radius: 10px;
+    border: none;
+    margin-top: 20px;
+}
+
+button {
+    padding: 15px 25px;
+    margin-top: 10px;
+    background: #00e676;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.loading {
+    display: none;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>GlobalTrack</h1>
+<p>Enter Tracking Name</p>
+
+<input id="input" placeholder="e.g. Carmelo Package">
+<br>
+<button onclick="search()">Track</button>
+
+<div class="loading" id="loading">🔄 Loading...</div>
+
+<script>
+// FAKE DATABASE
+const packages = {
+    "carmelo package": "GT123",
+    "emerson package": "GT456"
+};
+
+function search() {
+    let value = document.getElementById("input").value.toLowerCase();
+
+    if (packages[value]) {
+        document.getElementById("loading").style.display = "block";
+
+        setTimeout(() => {
+            window.location.href = "dashboard.html?id=" + packages[value];
+        }, 1500);
+    } else {
+        alert("Tracking not found");
+    }
+}
+</script>
+
+</body>
+</html>
